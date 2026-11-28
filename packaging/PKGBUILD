@@ -1,0 +1,47 @@
+# Maintainer: wqwda44
+pkgname=cachy-hw-git
+_pkgname=cachy-hw
+pkgver=0.1.0.r0.g0000000
+pkgrel=1
+pkgdesc="Anonymous hardware compatibility reports for CachyOS"
+arch=('x86_64')
+url="https://github.com/wqwda44/cachy-hw"
+license=('GPL-3.0-or-later')
+depends=('gcc-libs' 'glibc' 'hwdata' 'pacman' 'systemd')
+makedepends=('cargo' 'git')
+provides=("$_pkgname")
+conflicts=("$_pkgname")
+source=("git+$url.git")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd "$_pkgname"
+  local ver
+  ver=$(grep -m1 '^version' client/Cargo.toml | cut -d'"' -f2)
+  printf '%s.r%s.g%s' "$ver" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+prepare() {
+  cd "$_pkgname/client"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd "$_pkgname/client"
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+check() {
+  cd "$_pkgname/client"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo test --frozen --release
+}
+
+package() {
+  cd "$_pkgname"
+  install -Dm755 client/target/release/cachy-hw "$pkgdir/usr/bin/cachy-hw"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/$_pkgname/README.md"
+}

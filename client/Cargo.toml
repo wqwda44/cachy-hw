@@ -1,0 +1,20 @@
+[package]
+name = "cachy-hw"
+version = "0.1.0"
+edition = "2021"
+description = "Collect and share anonymous hardware compatibility reports for CachyOS"
+license = "GPL-3.0-or-later"
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive", "env"] }
+dialoguer = "0.11"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+regex = { version = "1", default-features = false, features = ["std", "unicode-perl"] }
+sha2 = "0.10"
+ureq = { version = "2", features = ["json"] }
+
+[profile.release]
+lto = true
+strip = true
