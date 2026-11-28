@@ -9,6 +9,8 @@ url="https://github.com/wqwda44/cachy-hw"
 license=('GPL-3.0-or-later')
 depends=('gcc-libs' 'glibc' 'hwdata' 'pacman' 'systemd')
 makedepends=('cargo' 'git')
+# GCC LTO in CFLAGS breaks linking ring's C objects into the Rust binary.
+options=('!lto')
 provides=("$_pkgname")
 conflicts=("$_pkgname")
 source=("git+$url.git")
